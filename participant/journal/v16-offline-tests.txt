@@ -1,0 +1,67 @@
+test_descent_01 (test_roll_first_v16.RollFirstDescentTests.test_descent_01) ... ok
+test_descent_02 (test_roll_first_v16.RollFirstDescentTests.test_descent_02) ... ok
+test_descent_03 (test_roll_first_v16.RollFirstDescentTests.test_descent_03) ... ok
+test_descent_04 (test_roll_first_v16.RollFirstDescentTests.test_descent_04) ... ok
+test_descent_05 (test_roll_first_v16.RollFirstDescentTests.test_descent_05) ... ok
+test_descent_06 (test_roll_first_v16.RollFirstDescentTests.test_descent_06) ... ok
+test_descent_07 (test_roll_first_v16.RollFirstDescentTests.test_descent_07) ... ok
+test_descent_08 (test_roll_first_v16.RollFirstDescentTests.test_descent_08) ... ok
+test_descent_09 (test_roll_first_v16.RollFirstDescentTests.test_descent_09) ... ok
+test_descent_10 (test_roll_first_v16.RollFirstDescentTests.test_descent_10) ... ok
+test_descent_11 (test_roll_first_v16.RollFirstDescentTests.test_descent_11) ... ok
+test_descent_12 (test_roll_first_v16.RollFirstDescentTests.test_descent_12) ... ok
+test_descent_13 (test_roll_first_v16.RollFirstDescentTests.test_descent_13) ... ok
+test_descent_14 (test_roll_first_v16.RollFirstDescentTests.test_descent_14) ... ok
+test_descent_15 (test_roll_first_v16.RollFirstDescentTests.test_descent_15) ... ok
+test_descent_16 (test_roll_first_v16.RollFirstDescentTests.test_descent_16) ... ok
+test_descent_17 (test_roll_first_v16.RollFirstDescentTests.test_descent_17) ... ok
+test_descent_18 (test_roll_first_v16.RollFirstDescentTests.test_descent_18) ... ok
+test_descent_19 (test_roll_first_v16.RollFirstDescentTests.test_descent_19) ... ok
+test_descent_20 (test_roll_first_v16.RollFirstDescentTests.test_descent_20) ... ok
+test_descent_21 (test_roll_first_v16.RollFirstDescentTests.test_descent_21) ... ok
+test_descent_22 (test_roll_first_v16.RollFirstDescentTests.test_descent_22) ... ok
+test_descent_23 (test_roll_first_v16.RollFirstDescentTests.test_descent_23) ... ok
+test_descent_24 (test_roll_first_v16.RollFirstDescentTests.test_descent_24) ... ok
+test_descent_25 (test_roll_first_v16.RollFirstDescentTests.test_descent_25) ... ok
+test_descent_26 (test_roll_first_v16.RollFirstDescentTests.test_descent_26) ... ok
+test_descent_27 (test_roll_first_v16.RollFirstDescentTests.test_descent_27) ... ok
+test_descent_28 (test_roll_first_v16.RollFirstDescentTests.test_descent_28) ... ok
+test_descent_29 (test_roll_first_v16.RollFirstDescentTests.test_descent_29) ... ok
+test_descent_30 (test_roll_first_v16.RollFirstDescentTests.test_descent_30) ... ok
+test_descent_31 (test_roll_first_v16.RollFirstDescentTests.test_descent_31) ... ok
+test_descent_32 (test_roll_first_v16.RollFirstDescentTests.test_descent_32) ... ok
+test_descent_33 (test_roll_first_v16.RollFirstDescentTests.test_descent_33) ... ok
+test_descent_34 (test_roll_first_v16.RollFirstDescentTests.test_descent_34) ... ok
+test_descent_35 (test_roll_first_v16.RollFirstDescentTests.test_descent_35) ... ok
+test_descent_36 (test_roll_first_v16.RollFirstDescentTests.test_descent_36) ... ok
+test_descent_37 (test_roll_first_v16.RollFirstDescentTests.test_descent_37) ... ok
+test_descent_38 (test_roll_first_v16.RollFirstDescentTests.test_descent_38) ... ok
+test_descent_39 (test_roll_first_v16.RollFirstDescentTests.test_descent_39) ... ok
+test_descent_40 (test_roll_first_v16.RollFirstDescentTests.test_descent_40) ... ok
+test_descent_41 (test_roll_first_v16.RollFirstDescentTests.test_descent_41) ... ok
+test_descent_42 (test_roll_first_v16.RollFirstDescentTests.test_descent_42) ... ok
+test_descent_43 (test_roll_first_v16.RollFirstDescentTests.test_descent_43) ... ok
+test_descent_44 (test_roll_first_v16.RollFirstDescentTests.test_descent_44) ... ok
+test_descent_45 (test_roll_first_v16.RollFirstDescentTests.test_descent_45) ... ok
+test_descent_46 (test_roll_first_v16.RollFirstDescentTests.test_descent_46) ... ok
+test_descent_47 (test_roll_first_v16.RollFirstDescentTests.test_descent_47) ... ok
+test_descent_48 (test_roll_first_v16.RollFirstDescentTests.test_descent_48) ... ok
+test_descent_49 (test_roll_first_v16.RollFirstDescentTests.test_descent_49) ... ok
+test_descent_50 (test_roll_first_v16.RollFirstDescentTests.test_descent_50) ... ok
+test_depth_occlusion_after_roll_keeps_step2_target (test_roll_first_v16.RollFirstHandoffTests.test_depth_occlusion_after_roll_keeps_step2_target) ... ok
+test_full_closed_loop_roll_at_handoff_height (test_roll_first_v16.RollFirstHandoffTests.test_full_closed_loop_roll_at_handoff_height) ... ok
+test_handoff_starts_roll_without_sweep_or_hem_validation (test_roll_first_v16.RollFirstHandoffTests.test_handoff_starts_roll_without_sweep_or_hem_validation) ... ok
+test_invalid_step2_surface_is_rejected (test_roll_first_v16.RollFirstHandoffTests.test_invalid_step2_surface_is_rejected) ... ok
+test_stale_handoff_is_rejected (test_roll_first_v16.RollFirstHandoffTests.test_stale_handoff_is_rejected) ... ok
+test_step1_must_be_complete (test_roll_first_v16.RollFirstHandoffTests.test_step1_must_be_complete) ... ok
+test_step2_completion_flag_is_required (test_roll_first_v16.RollFirstHandoffTests.test_step2_completion_flag_is_required) ... ok
+test_step2_must_be_aligned (test_roll_first_v16.RollFirstHandoffTests.test_step2_must_be_aligned) ... ok
+test_target_roll_without_measured_roll_does_not_lower (test_roll_first_v16.RollFirstHandoffTests.test_target_roll_without_measured_roll_does_not_lower) ... ok
+test_three_settled_frames_accept_roll_tolerance (test_roll_first_v16.RollFirstHandoffTests.test_three_settled_frames_accept_roll_tolerance) ... ok
+
+----------------------------------------------------------------------
+Ran 60 tests in 39.243s
+
+OK
+
+Descent maxima: final height error 0.650 mm, downward joint speed 3.000 mm/s, base displacement R0 1.500 mm, R1 1.125 mm

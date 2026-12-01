@@ -4,6 +4,16 @@ Tôi tham gia **Phase 1 của PhyRC 2027** cùng nhóm phát triển policy đi�
 
 Môi trường mô phỏng, tài sản 3D, giao diện điều khiển và bộ chấm điểm do [ban tổ chức PhyRC](https://github.com/rirolab/PhyRC_2027_Challenge) cung cấp. [Hướng dẫn chạy môi trường](CHALLENGE_GUIDE.md) · [Mã và ví dụ từ quá trình tham gia](participant/)
 
+## Nhật ký phát triển phần gắp áo
+
+| Giai đoạn | Điều nhóm đã sửa | Mốc quan sát |
+|---|---|---|
+| Step 1 · Tiếp cận | Dựng điểm 3D ở mép áo từ RGB-D và liên tục chỉnh vị trí hai ngàm đang mở. | Hai robot cùng giữ được tư thế chờ (`BOTH_READY`). |
+| Step 2 · Căn mép | Bám lại đúng đoạn gấu khi camera cổ tay mất dấu, bổ sung depth từ camera đầu và kiểm tra tư thế trước khi bàn giao. | Các lượt VM v10–v12, v14 và v15 đều vào `ALIGNED`. |
+| Step 3 · Hạ ngàm | Từ thử hạ rồi xoay, nhóm lần lượt sửa lỗi bàn giao, đo nhầm mép gấu và nhận nhầm điểm trên ngàm là vật cản. V16 thử xoay R0 trên cao rồi mới hạ. | V15 dừng ở −10,69°. V16 đạt 60/60 ca offline. Vị trí đầu ngàm so với vải còn cần xác nhận trên VM. |
+
+[Đọc nhật ký Step 1 → Step 3 v16, gồm từng lần sửa và kết quả trên VM](participant/journal/grasp-development.md)
+
 ## Chạy policy Step 3 v16 trên VM
 
 [Gói chạy v16 gồm 5 file](participant/step3_v16/). Bản thử này căn hai robot với mép áo, sau đó R0 xoay cổ tay và hạ ngàm theo độ cao đo được trong khi R1 giữ tư thế. Các mốc điểm ở phần tiến độ thuộc các lượt thử được mô tả riêng.
