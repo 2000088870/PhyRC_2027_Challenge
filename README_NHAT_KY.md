@@ -10,6 +10,22 @@ Phân biệt với các tài liệu khác:
 
 ---
 
+## 2026-12-02 22:00 — Cài hook bảo vệ file lõi, chặn lệnh Git nguy hiểm và bổ sung CLAUDE.md
+
+- **Mục tiêu:** Biến RULES.md mục 5, AGENTS.md Điều 11 và Điều 14.2 thành rào chắn kỹ thuật cho Claude Code, theo đề xuất từ skill `claude-automation-recommender` đã được người dùng đồng ý.
+- **Phạm vi:** `.claude/`, `CLAUDE.md`, `.gitignore`, `README_NHAT_KY.md`. Không đụng code policy, evaluator hay cấu hình.
+- **Thay đổi:**
+  - `.claude/hooks/guard.py` (mới): hook `PreToolUse`. Chặn Edit/Write/MultiEdit/NotebookEdit vào `src/PhyRC_Sim/`, `config/`, `docs/competition/`; chặn lệnh shell ghi/xóa trong các thư mục đó (`sed -i`, redirect `>`, `rm`, `mv`, `tee`, `git checkout -- <file>`, `cp` có đích trong thư mục lõi); chặn `git push --force`/`-f`/`--force-with-lease`, `git reset --hard`, `git add .`/`-A`/`--all`. Đọc file và sao chép ra ngoài thư mục lõi vẫn được phép.
+  - `.claude/settings.json` (mới): đăng ký hook cho các tool trên.
+  - `.claude/hooks/test_guard.py` (mới): 27 ca thử chặn/cho phép.
+  - `CLAUDE.md`: giữ `@AGENTS.md`, thêm ghi chú nhanh bằng tiếng Việt (file lõi, lệnh bị chặn, vai trò các tài liệu, lệnh chạy v16 trên VM).
+  - `.gitignore`: thêm `.claude/settings.local.json`.
+- **Lệnh/thử nghiệm:** `python3 .claude/hooks/test_guard.py` trong container cloud.
+- **Kết quả:** 27/27 ca đạt.
+- **Kiểm tra:** Mới kiểm tra offline bằng cách đưa JSON giả lập vào hook. Chưa kiểm tra hook trong một phiên Claude Code thật; hook có hiệu lực từ phiên mở sau khi file `.claude/settings.json` có trên máy. Hook dựa trên mẫu chuỗi nên không chặn được mọi cách ghi file (ví dụ script Python tự mở file), vì vậy quy định trong AGENTS.md vẫn là ràng buộc chính.
+- **Git:** Branch `claude/project-thread-f3x7lr` tạo lại từ `main` tại `b21775d` (sau khi PR #1 đã merge). Commit, push và PR: xem lịch sử Git và PR tương ứng.
+- **Ghi chú/việc tiếp theo:** Bước sau theo đề xuất: subagent `rules-auditor` và skill `/nhat-ky`.
+
 ## 2026-12-02 21:30 — Thêm Điều 14 vào AGENTS.md và tạo nhật ký hoạt động
 
 - **Mục tiêu:** Theo yêu cầu của người dùng, bổ sung điều khoản tuyệt đối không vi phạm `docs/competition/RULES.md` khi nạp chấm điểm, đồng thời cho phép ngoại lệ có giới hạn trong nghiên cứu. Tạo `README_NHAT_KY.md` vì Điều 8 yêu cầu mà repo chưa có.

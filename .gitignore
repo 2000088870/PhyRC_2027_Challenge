@@ -16,3 +16,4 @@ __pycache__/
 *.pem
 *.key
 .DS_Store
+.claude/settings.local.json
