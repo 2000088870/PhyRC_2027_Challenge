@@ -24,6 +24,7 @@
 
 Khi được mở trên VM, trước khi làm việc gì:
 
+0. Nếu có file trong `participant/handoff/` chưa có kết quả trong `README_NHAT_KY.md`, đó là việc được giao cho phiên này; đọc và làm theo file đó.
 1. Đọc mục **"Đang làm"** ở đầu `README.md` và 3 mục mới nhất của `README_NHAT_KY.md` để biết việc hiện tại, trạng thái và bước tiếp theo. Không đoán tiến độ từ tên file hay file rời trong thư mục.
 2. Chạy `git status --short --branch` và `git log -3 --oneline`. Nếu branch đang đứng sau `origin/main`, báo người dùng trước khi pull. Thư mục repo trên VM có nhiều file rời ngoài Git (bản sao policy cũ, zip log, `WORK_*.md`, thư mục `research/`); coi chúng là tài liệu tham khảo cũ, không phải trạng thái hiện tại.
 3. Khi đối chiếu bản đang chạy với repo (AGENTS.md Điều 2), so `sha256sum` của 5 file runtime với `participant/step3_v16/`. Ở các lượt trước, 5 file được chép phẳng cạnh `run.sh` và chạy bằng `--policy /project/new_policy_closed_loop.py`, nên bản ở gốc repo có thể khác bản trong `participant/step3_v16/`.

@@ -10,6 +10,20 @@ Phân biệt với các tài liệu khác:
 
 ---
 
+## 2026-12-02 23:05 — Chốt xem ảnh phương án (a) và bàn giao Việc 1a cho Claude trên VM
+
+- **Mục tiêu:** pannacotta chọn phương án (a): Claude Code trong VS Code trên VM tự đọc `~/phyrc_live/`. Giao cho phiên đó chạy thử v16 seed 0 một lần và theo dõi ảnh realtime, làm theo repo trên GitHub.
+- **Phạm vi:** `participant/handoff/` (mới), `CLAUDE.md`, `README.md`, `README_NHAT_KY.md`. Không sửa policy.
+- **Thay đổi:**
+  - `participant/handoff/viec1-chay-thu-v16-xem-anh.md` (mới): bối cảnh, kiểm tra repo và hash, lệnh tmux chạy 1 lượt (cửa sổ `run` + cửa sổ `live`), vòng theo dõi `status.md`/`latest_rgb.png` mỗi ~60 s, ghi `output/<run>_notes.md`, ghi nhật ký, mở PR, dấu hiệu nghiệm thu.
+  - `CLAUDE.md`: thêm bước 0, đọc việc được giao trong `participant/handoff/`.
+  - `README.md`: cập nhật hai dòng trạng thái trong mục "Đang làm".
+- **Lệnh/thử nghiệm:** Không chạy thử nghiệm mới. pannacotta báo đã tự kiểm tra 5 file runtime ở gốc repo trên VM là bản v16 (chưa có hash trong nhật ký; phiên VM sẽ ghi).
+- **Kết quả:** Tài liệu bàn giao sẵn sàng.
+- **Kiểm tra:** Lệnh tmux trong file bàn giao chưa chạy thử trên VM.
+- **Git:** Branch `claude/project-thread-p9ztrx`, PR #4. Commit, push và merge: xem lịch sử Git.
+- **Ghi chú/việc tiếp theo:** Phiên Claude trên VM thực hiện Việc 1a và ghi kết quả.
+
 ## 2026-12-02 22:23 — Bắt đầu Việc 1 (nâng áo, giữ 5 s): lệnh chạy v16 và công cụ xem ảnh VM gần realtime
 
 - **Mục tiêu:** Chuẩn bị chạy `participant/step3_v16/` trên VM làm điểm xuất phát cho Việc 1 (hai robot gắp, nâng áo lên không trung, giữ trên 5 s), và để pannacotta lẫn Claude xem được PNG/log trong lúc VM đang chạy.
