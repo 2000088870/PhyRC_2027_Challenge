@@ -19,3 +19,18 @@
   ```
 
 - **Kiểm tra hook:** sau khi sửa `.claude/hooks/guard.py`, chạy `python3 .claude/hooks/test_guard.py` (27 ca chặn/cho phép, không cần Isaac Sim).
+
+## Bắt đầu phiên Claude Code trên VM (VS Code Remote-SSH)
+
+Khi được mở trên VM, trước khi làm việc gì:
+
+1. Đọc mục **"Đang làm"** ở đầu `README.md` và 3 mục mới nhất của `README_NHAT_KY.md` để biết việc hiện tại, trạng thái và bước tiếp theo. Không đoán tiến độ từ tên file hay file rời trong thư mục.
+2. Chạy `git status --short --branch` và `git log -3 --oneline`. Nếu branch đang đứng sau `origin/main`, báo người dùng trước khi pull. Thư mục repo trên VM có nhiều file rời ngoài Git (bản sao policy cũ, zip log, `WORK_*.md`, thư mục `research/`); coi chúng là tài liệu tham khảo cũ, không phải trạng thái hiện tại.
+3. Khi đối chiếu bản đang chạy với repo (AGENTS.md Điều 2), so `sha256sum` của 5 file runtime với `participant/step3_v16/`. Ở các lượt trước, 5 file được chép phẳng cạnh `run.sh` và chạy bằng `--policy /project/new_policy_closed_loop.py`, nên bản ở gốc repo có thể khác bản trong `participant/step3_v16/`.
+
+Thông tin môi trường VM (ghi ngày 2026-12-02):
+
+- Repo: `/home/nguyenchianh7777/PhyRC_2027_Challenge`; người dùng đăng nhập SSH bằng tài khoản khác (`$HOME` riêng), nên lệnh `run.sh` chạy qua `sudo env GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0="$PWD" ...`. Lệnh đầy đủ trong tmux nằm ở `README.md`, mục chạy v16.
+- Output: log `output/<run>.log` (tee), kết quả evaluator `output/<run>/`, ảnh và `servo_trace.jsonl` ở `output/anh/lan_MMDD_HHMMSS/`.
+- Xem ảnh trong lúc chạy: `participant/tools/live_view/` (`vm_live_watch.sh` gom ảnh mới nhất và `status.md` vào `~/phyrc_live`). Claude trên VM có thể đọc trực tiếp `~/phyrc_live/latest_rgb.png` và `status.md` bằng Read để theo dõi.
+- Mỗi lượt chạy hoặc sửa policy: ghi `README_NHAT_KY.md` (dùng `/nhat-ky`), cập nhật mục "Đang làm" trong `README.md` nếu trạng thái đổi, commit lên branch riêng và mở PR, không push thẳng `main`.
