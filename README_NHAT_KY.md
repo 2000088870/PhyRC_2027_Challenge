@@ -10,6 +10,17 @@ Phân biệt với các tài liệu khác:
 
 ---
 
+## 2026-12-02 22:25 — Kiểm toán RULES.md cho 5 file step3_v16
+
+- **Mục tiêu:** Theo yêu cầu người dùng, kiểm tra 5 file trong `participant/step3_v16/` có vi phạm `docs/competition/RULES.md` không (AGENTS.md Điều 14.3).
+- **Phạm vi:** `participant/step3_v16/` (5 file) tại `main` `9ed19cf`; chỉ đọc, không sửa code.
+- **Thay đổi:** Thêm báo cáo `participant/journal/audit-step3-v16-2026-12-02.md`.
+- **Lệnh/thử nghiệm:** Chạy subagent `rules-auditor`; kiểm chứng lại thủ công bằng `grep` danh sách key `obs`, import, mặc định `STRETCH4_STEP3_MODE`, `SNAP` và `sha256sum`. Không chạy mô phỏng.
+- **Kết quả:** Không phát hiện vi phạm; 7/7 mục ĐẠT (mục 3 còn phần cần xác minh về nguồn hằng số tinh chỉnh tay). 3 điểm mở trước khi nộp BTC: mode mặc định `diagnostic` tắt Step 3; `SNAP=True` ghi file chẩn đoán; thiếu clip action cuối ở nhánh Step 3. Hash 5 file ghi trong báo cáo.
+- **Kiểm tra:** Kiểm tra tĩnh. Chưa xác nhận bản trên VM; chưa so hình học JSON với USD.
+- **Git:** Branch `claude/project-thread-f3x7lr` tạo lại từ `main` tại `9ed19cf`. Commit, push và PR: xem lịch sử Git và PR tương ứng.
+- **Ghi chú/việc tiếp theo:** Nếu người dùng đồng ý, sửa 3 điểm mở trong một bản mới (không sửa đè v16) rồi chạy lại `rules-auditor`.
+
 ## 2026-12-02 21:55 — Thêm subagent rules-auditor và skill /nhat-ky
 
 - **Mục tiêu:** Hoàn tất bước 2 của đề xuất thiết lập Claude Code mà người dùng đã đồng ý: có công cụ kiểm tra tính hợp lệ theo RULES.md trước khi chấm điểm (Điều 14.3) và công cụ ghi nhật ký đúng mẫu (Điều 8.2).
