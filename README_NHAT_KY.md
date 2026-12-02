@@ -10,7 +10,21 @@ Phân biệt với các tài liệu khác:
 
 ---
 
-## 2026-12-02 22:00 — Cài hook bảo vệ file lõi, chặn lệnh Git nguy hiểm và bổ sung CLAUDE.md
+## 2026-12-02 21:55 — Thêm subagent rules-auditor và skill /nhat-ky
+
+- **Mục tiêu:** Hoàn tất bước 2 của đề xuất thiết lập Claude Code mà người dùng đã đồng ý: có công cụ kiểm tra tính hợp lệ theo RULES.md trước khi chấm điểm (Điều 14.3) và công cụ ghi nhật ký đúng mẫu (Điều 8.2).
+- **Phạm vi:** `.claude/agents/`, `.claude/skills/`, `CLAUDE.md`, `README_NHAT_KY.md`. Không đụng code policy, evaluator hay cấu hình.
+- **Thay đổi:**
+  - `.claude/agents/rules-auditor.md` (mới): subagent chỉ đọc (Read, Grep, Glob, Bash cho lệnh đọc). Đọc lại RULES.md, `config/policy_interface.json`, POLICY.md, DATA.md, AGENTS.md Điều 3 và 14; lần theo `load_policy`, import, file được mở và biến môi trường; kiểm 7 mục (đầu vào đặc quyền, nguồn gián tiếp bị cấm, nhãn/demo từ thông tin nội bộ, replay/ghi state, sửa physics/evaluator, cách ly `RESEARCH_ONLY`, hợp đồng action `(2, 9)`); báo cáo tiếng Việt với bằng chứng `file:dòng`.
+  - `.claude/skills/nhat-ky/SKILL.md` (mới): skill chỉ người dùng gọi (`/nhat-ky <tên>`). Tự chèn thời gian kèm múi giờ, `git status`, 5 commit gần nhất và diff stat; hướng dẫn chèn mục mới dưới phần giới thiệu, không bịa thông tin, không tự commit.
+  - `CLAUDE.md`: thêm hai dòng mô tả `rules-auditor` và `/nhat-ky`.
+- **Lệnh/thử nghiệm:** Kiểm tra frontmatter YAML của hai file bằng `yaml.safe_load`; chạy thử từng lệnh `!` trong skill bằng bash trong container cloud.
+- **Kết quả:** Frontmatter hợp lệ; các lệnh `!` chạy được. Hook `test_guard.py` không bị ảnh hưởng.
+- **Kiểm tra:** Chưa gọi thử `rules-auditor` và `/nhat-ky` trong một phiên Claude Code thật; cả hai có hiệu lực từ phiên mở sau khi pull `main`.
+- **Git:** Branch `claude/project-thread-f3x7lr` tạo lại từ `main` tại `fcaec71` (sau khi PR #2 đã merge). Commit, push và PR: xem lịch sử Git và PR tương ứng.
+- **Ghi chú/việc tiếp theo:** Có thể chạy `rules-auditor` lần đầu trên `participant/step3_v16/` để có kết quả kiểm toán gốc cho bản v16. Các đề xuất còn lại: subagent `handoff-reviewer`, skill `/danh-gia-vm`, MCP context7.
+
+## 2026-12-02 21:47 — Cài hook bảo vệ file lõi, chặn lệnh Git nguy hiểm và bổ sung CLAUDE.md
 
 - **Mục tiêu:** Biến RULES.md mục 5, AGENTS.md Điều 11 và Điều 14.2 thành rào chắn kỹ thuật cho Claude Code, theo đề xuất từ skill `claude-automation-recommender` đã được người dùng đồng ý.
 - **Phạm vi:** `.claude/`, `CLAUDE.md`, `.gitignore`, `README_NHAT_KY.md`. Không đụng code policy, evaluator hay cấu hình.
