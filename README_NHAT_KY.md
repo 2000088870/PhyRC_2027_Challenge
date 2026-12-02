@@ -10,6 +10,21 @@ Phân biệt với các tài liệu khác:
 
 ---
 
+## 2026-12-02 22:23 — Bắt đầu Việc 1 (nâng áo, giữ 5 s): lệnh chạy v16 và công cụ xem ảnh VM gần realtime
+
+- **Mục tiêu:** Chuẩn bị chạy `participant/step3_v16/` trên VM làm điểm xuất phát cho Việc 1 (hai robot gắp, nâng áo lên không trung, giữ trên 5 s), và để pannacotta lẫn Claude xem được PNG/log trong lúc VM đang chạy.
+- **Phạm vi:** `participant/tools/live_view/` (mới), `README.md`, `README_NHAT_KY.md`. Không sửa policy, evaluator, cấu hình.
+- **Thay đổi:**
+  - `participant/tools/live_view/vm_live_watch.sh` (mới): chạy trên VM, mỗi 10 s chép bộ ảnh mới nhất trong `output/anh/lan_*` thành `~/phyrc_live/latest_{rgb,depth,depth_valid}.png`, giữ 40 ảnh RGB trong `history/`, và viết `status.md` (log đang ghi, thời gian mô phỏng, mốc `[STEP3]`/`S3_*`/lỗi, 5 dòng cuối). Chỉ đọc `output/`.
+  - `participant/tools/live_view/pull_live.ps1` (mới): chạy trên Windows, `scp` thư mục `~/phyrc_live` về `C:\PhyRC_live` theo chu kỳ, dùng host trong `~/.ssh/config` của VS Code Remote-SSH.
+  - `participant/tools/live_view/README.md` (mới): luồng dữ liệu và cách dùng.
+  - `README.md`: thêm mục “Đang làm” và lệnh chạy v16 trên VM trong tmux (lấy từ README lịch sử v16, đổi `--policy` sang `/project/participant/step3_v16/...`).
+- **Lệnh/thử nghiệm:** `bash -n vm_live_watch.sh`; chạy `ONCE=1` với thư mục `output/` giả (2 bộ PNG 1×1, 1 log có `[STEP3]`, `[RGBD] {"t": 12.05}`, `S3_ROLL_COMPLETE`) trong container cloud.
+- **Kết quả:** Tạo đúng `latest_*.png`, `history/lan_1202_220000_t0012.0_rgb.png`, `status.md` có t = 12.05 s và các mốc. Chưa có lượt VM nào trong mục này.
+- **Kiểm tra:** Chưa chạy `vm_live_watch.sh` trên VM thật, chưa chạy `pull_live.ps1` trên Windows. Chưa chạy v16 trên VM.
+- **Git:** Branch `claude/project-thread-p9ztrx` tạo từ `main` tại `9ed19cf`. Commit, push và PR: xem lịch sử Git và PR tương ứng.
+- **Ghi chú/việc tiếp theo:** Cần tên host SSH trong `~/.ssh/config` mà VS Code dùng và xác nhận SSH đăng nhập bằng key. Sau đó chạy v16 seed 0 kèm watcher. V16 chưa có pha nâng/giữ; pha này dự kiến làm ở v17.
+
 ## 2026-12-02 21:55 — Thêm subagent rules-auditor và skill /nhat-ky
 
 - **Mục tiêu:** Hoàn tất bước 2 của đề xuất thiết lập Claude Code mà người dùng đã đồng ý: có công cụ kiểm tra tính hợp lệ theo RULES.md trước khi chấm điểm (Điều 14.3) và công cụ ghi nhật ký đúng mẫu (Điều 8.2).

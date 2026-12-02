@@ -4,6 +4,18 @@ Tôi tham gia **Phase 1 của PhyRC 2027** cùng nhóm phát triển policy đi�
 
 Môi trường mô phỏng, tài sản 3D, giao diện điều khiển và bộ chấm điểm do [ban tổ chức PhyRC](https://github.com/rirolab/PhyRC_2027_Challenge) cung cấp. [Hướng dẫn chạy môi trường](CHALLENGE_GUIDE.md) · [Mã và ví dụ từ quá trình tham gia](participant/)
 
+## Đang làm (cập nhật 2026-12-02)
+
+Phần này để ai mở repo trên VM (VS Code Remote-SSH) cũng biết nhóm đang ở đâu. Lịch sử chi tiết từng bước xem [`README_NHAT_KY.md`](README_NHAT_KY.md).
+
+| Việc | Trạng thái | Ghi chú |
+|---|---|---|
+| **Việc 1 · Hai robot gắp, nâng áo lên không trung và giữ trên 5 s** | Đang làm | Điểm xuất phát là `participant/step3_v16/` (R0 roll −45° rồi hạ ngàm tới mép áo, R1 giữ). V16 chưa có pha nâng và giữ; dự kiến làm ở bản v17 sau khi có kết quả VM của v16. |
+| Chạy v16 seed 0 trên VM | Chưa chạy | VM đã pull đủ 5 file `step3_v16`. Lệnh ở mục “Chạy policy Step 3 v16 trên VM” bên dưới. |
+| Xem ảnh/log gần realtime khi VM đang chạy | Có script, chưa thử trên VM | [`participant/tools/live_view/`](participant/tools/live_view/): `vm_live_watch.sh` trên VM, `pull_live.ps1` trên Windows. |
+
+**Bước tiếp theo:** (1) chạy v16 seed 0 kèm `vm_live_watch.sh`; (2) đọc log và ảnh để xác nhận `S3_ROLL_COMPLETE`, `S3_TIP_HEIGHT_REACHED` và vị trí đầu ngàm so với mép áo; (3) thiết kế pha đóng ngàm, nâng đồng thời hai robot và giữ ≥ 5 s, với điều kiện chuyển bước đo từ RGB-D theo AGENTS.md Điều 4.
+
 ## Nhật ký phát triển phần gắp áo
 
 | Giai đoạn | Điều nhóm đã sửa | Mốc quan sát |
@@ -36,6 +48,25 @@ STRETCH4_STEP3_MODE=roll-first-r0 ./run.sh python /scripts/evaluate_policy.py \
 ```
 
 Khi nạp đúng chế độ, log hiển thị `[STEP3] step3-r0-roll-first-v16 mode=roll-first-r0`.
+
+Trên VM hiện tại, repo nằm ở `/home/nguyenchianh7777/PhyRC_2027_Challenge` và lượt chạy đặt trong tmux để không mất khi rớt SSH:
+
+```bash
+tmux new-session -A -s step3_v16
+# trong tmux:
+cd /home/nguyenchianh7777/PhyRC_2027_Challenge
+mkdir -p output
+run="step3_v16_seed0_300s_$(date +%Y%m%d_%H%M%S)"
+set -o pipefail
+sudo env GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory \
+  GIT_CONFIG_VALUE_0="$PWD" STRETCH4_STEP3_MODE=roll-first-r0 \
+  ./run.sh python /scripts/evaluate_policy.py \
+  --policy /project/participant/step3_v16/new_policy_closed_loop.py \
+  --profile actor_rgbd --seeds 0 --seconds 300 \
+  --output "/output/$run" 2>&1 | tee "output/$run.log"
+```
+
+Rời tmux bằng `Ctrl+B` rồi `D`, vào lại bằng `tmux attach -t step3_v16`. Log ở `output/$run.log`, kết quả evaluator ở `output/$run/`, ảnh và `servo_trace.jsonl` ở `output/anh/lan_MMDD_HHMMSS/`. Để xem ảnh trong lúc chạy, xem [`participant/tools/live_view/README.md`](participant/tools/live_view/README.md). Lệnh `sudo env GIT_CONFIG_...` lấy từ các lượt v3–v16 trước; lệnh này chưa được chạy lại sau khi chuyển sang đường dẫn `participant/step3_v16/`.
 
 ## Vì sao R0 dừng khi đang xoay ngàm?
 
