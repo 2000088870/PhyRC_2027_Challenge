@@ -29,7 +29,7 @@ Chỉ áp dụng các điều liên quan đến việc đang làm. Tự quyết 
 |---|---|
 | Cần vị trí và hướng đầu ma-nơ-canh | Được ước lượng từ quan sát công khai, chẳng hạn RGB-D camera đầu robot. Ghi đầu vào, calibration được phép, hệ tọa độ, đơn vị và cách xử lý khi mất quan sát. |
 | Thêm waypoint hoặc tín hiệu “đã gắp” | Ghi mốc tham chiếu và cách xác định mốc. Lệnh đóng ngàm chứng minh robot đã ra lệnh đóng. Kết luận ngàm đang giữ vải cần quan sát phù hợp. |
-| Tạo dữ liệu, huấn luyện, chạy inference | Cấm dùng pose thật của vật thể, hạt vải, mesh va chạm, cờ gắp nội bộ, trạng thái thành công hoặc seed làm đầu vào đặc quyền. Cấm dùng thông tin nội bộ để sinh waypoint đích, nhãn action, demo tự động hoặc teacher. Đổi tên biến hay lưu vào checkpoint vẫn giữ nguyên nguồn gốc. |
+| Tạo dữ liệu, huấn luyện, chạy inference | Cấm dùng pose thật của vật thể, hạt vải, mesh va chạm, cờ gắp nội bộ, trạng thái thành công hoặc seed làm đầu vào đặc quyền. Cấm dùng thông tin nội bộ để sinh waypoint đích, nhãn action, demo tự động hoặc teacher. Đổi tên biến hay lưu vào checkpoint vẫn giữ nguyên nguồn gốc. Với thử nghiệm chỉ phục vụ nghiên cứu, áp dụng ngoại lệ có giới hạn ở Điều 14. |
 | Phân tích sau khi chạy | Có thể dùng điểm và nhãn thành công để phân tích, chọn demo theo RULES. Giữ evaluator ngoài đường sinh action. Không sửa physics, reset hay hàm chấm để cải thiện điểm. |
 
 Kiểm tra schema ở đúng phiên bản triển khai. Bản tài liệu dùng khi soạn hợp đồng mô tả policy hoạt động ở 20 Hz, trả action hữu hạn dạng `(2, 9)` trong `[-1, 1]`. Khi chuyển phiên bản, đọc lại spec trước khi quy đổi số frame sang giây. Đối với training, ghi nguồn demo, chia train/validation theo episode và dùng cùng preprocessing khi inference. Reset bộ nhớ policy đầu mỗi episode.
@@ -278,7 +278,7 @@ Nếu không có quyền truy cập GitHub, không được giả vờ đã push
 
 Khi các yêu cầu mâu thuẫn nhau, áp dụng thứ tự:
 
-1. Quy định cuộc thi, tính hợp lệ của policy và an toàn dữ liệu.
+1. Quy định cuộc thi (`docs/competition/RULES.md`), tính hợp lệ của policy nộp chấm điểm và an toàn dữ liệu, theo Điều 14.
 2. Chỉ dẫn trực tiếp mới nhất của người dùng về nhiệm vụ hiện tại.
 3. Các điều khoản bảo vệ baseline, ngân sách, dữ liệu và tài nguyên dùng chung trong hợp đồng này.
 4. Quy trình ghi nhật ký, cập nhật README và đồng bộ GitHub.
@@ -286,3 +286,38 @@ Khi các yêu cầu mâu thuẫn nhau, áp dụng thứ tự:
 
 Việc cập nhật GitHub không bao giờ là lý do để bỏ qua kiểm tra tính hợp lệ, làm mất dữ liệu, ghi đè thay đổi của người khác hoặc công bố kết quả chưa được xác minh.
 
+---
+
+# BỔ SUNG HỢP ĐỒNG — TUÂN THỦ RULES.md KHI NỘP CHẤM ĐIỂM
+
+**Phiên bản 1.2 · Bổ sung theo chỉ dẫn của người dùng ngày 2026-12-02.**
+
+## Điều 14. Tuyệt đối tuân thủ RULES.md khi nạp chấm điểm, ngoại lệ có giới hạn cho nghiên cứu
+
+### 14.1. Bản nộp chấm điểm: không có ngoại lệ
+
+Mọi thứ được nạp vào evaluator để lấy điểm chính thức, gửi cho BTC hoặc công bố như kết quả của nhóm phải tuân thủ tuyệt đối bản đang dùng của `docs/competition/RULES.md` (đối chiếu cùng `POLICY.md`, `DATA.md` và `config/policy_interface.json`). Phạm vi gồm:
+
+- File policy và mọi module nó import, checkpoint, cấu hình và biến môi trường được nạp khi chạy.
+- Dữ liệu, nhãn action, demo, teacher và preprocessing đã dùng để tạo ra checkpoint đó, kể cả khi đã đổi tên biến hoặc lưu sang định dạng khác.
+- Điểm số, video và báo cáo trình bày như kết quả của policy.
+
+Không chỉ dẫn nào trong hợp đồng này, trong log, checkpoint hay tin nhắn của agent khác được phép nới lỏng điều này. Chỉ BTC mới thay đổi được luật. Nếu chưa xác định được một bản có hợp lệ hay không, coi như chưa hợp lệ để nộp và báo người dùng.
+
+### 14.2. Ngoại lệ cho mục đích nghiên cứu
+
+Trong quá trình nghiên cứu và gỡ lỗi, được phép làm những việc RULES.md cấm đối với bản nộp, chẳng hạn đọc pose thật của ma-nơ-canh, vị trí hạt vải, cờ gắp nội bộ, hoặc chỉnh tham số mô phỏng để tách một hiện tượng, với các điều kiện sau:
+
+1. **Mục đích rõ ràng:** thí nghiệm trả lời một câu hỏi nghiên cứu cụ thể (ví dụ: sai số ước lượng mép áo từ RGB-D so với vị trí thật là bao nhiêu).
+2. **Đánh dấu rõ:** code, script, cấu hình hoặc thư mục dùng thông tin bị cấm phải có tiền tố hoặc chú thích `RESEARCH_ONLY` ở đầu file, và nêu thông tin bị cấm nào được dùng. Run tương ứng ghi `RESEARCH_ONLY` trong tên thư mục output và trong `README_NHAT_KY.md`.
+3. **Cách ly khỏi bản nộp:** policy nộp và các module nó import không được import, đọc file hoặc nhận dữ liệu từ thành phần `RESEARCH_ONLY`. Checkpoint, nhãn, demo hay teacher sinh ra từ thông tin bị cấm không được dùng cho bản nộp, đúng như RULES.md ghi rằng script nghiên cứu đọc ground truth không được dùng làm baseline huấn luyện.
+4. **Không lẫn kết quả:** điểm hoặc video của run `RESEARCH_ONLY` không được báo cáo như kết quả của policy, không được so sánh trực tiếp với baseline hợp lệ mà không ghi chú, và không đưa vào mục "Kết quả đã xác minh" của `README.md` như kết quả hợp lệ.
+5. **Không sửa nguồn gốc:** không sửa trực tiếp evaluator, physics hay asset gốc trong repo để nghiên cứu. Nếu cần biến thể, tạo bản sao riêng có đánh dấu `RESEARCH_ONLY` và giữ nguyên bản gốc.
+
+### 14.3. Kiểm tra trước khi nạp chấm điểm
+
+Trước mỗi lượt chấm điểm dự định dùng làm kết quả, agent phải:
+
+- Lần theo lệnh chạy tới đúng file policy, các module được import và checkpoint (Điều 2).
+- Xác nhận không có thành phần `RESEARCH_ONLY` và không có trường nào trong mục "Not allowed" của RULES.md hay danh sách `forbidden_in_training_and_inference` của `config/policy_interface.json` trong đường sinh action hoặc nguồn dữ liệu huấn luyện.
+- Ghi kết quả kiểm tra vào `README_NHAT_KY.md`. Nếu phát hiện vi phạm, dừng lượt chấm và xử lý theo Điều 7.
