@@ -10,6 +10,17 @@ Phân biệt với các tài liệu khác:
 
 ---
 
+## 2026-12-03 13:55 UTC — Đưa bản nộp 2026-11-29 vào repo
+
+- **Mục tiêu:** pannacotta muốn làm việc tiếp với gói bản nộp `C:\Users\ADMIN\Downloads\phyrc_submission_2026-11-29` trên máy Windows; đưa nguyên gói vào Git để theo dõi phiên bản.
+- **Phạm vi:** Thêm thư mục mới `participant/submission_2026-11-29/`; sửa `README.md` (thêm một dòng "Đang làm") và tệp này. Không sửa `src/`, `config/`, `docs/competition/`, không sửa nội dung gói.
+- **Thay đổi:** Chép nguyên 25 file (24 file code/dữ liệu và `README.txt`, khoảng 470 KB) từ thư mục trên máy Windows vào `participant/submission_2026-11-29/`. Đã so `sha256sum` sau khi chép: 25/25 khớp bản gốc. `checkpoint.npz` (123 KB) nằm trong `.gitignore` (`*.npz`) nên được thêm bằng `git add -f` vì policy cần nó để chạy; nội dung là plan chuyển động (`states`, `grip`, `grasp_path_*`, `hem_corners`, `manikin_pose`, `table_z`...), `source` = `data/runs/20261030T150917_411224Z_f99799/policy.hdf5`. sha256 của hai file quyết định: `policy.py` `1a9f7207…`, `checkpoint.npz` `a631aece…`.
+- **Lệnh/thử nghiệm:** `python3 -I -m py_compile *.py` (đạt). Gọi `load_policy(None, None, None)` trong container cloud: tạo được đối tượng `Policy`, `done=False`. Chưa gọi `__call__` với observation thật. Container không có `osqp` (motion.py import lúc chạy QP), chưa xác nhận image VM có `osqp`.
+- **Kết quả:** So với các điểm đã ghi ở `step3_v16`: gói này có điểm vào `policy.py` với `load_policy`; không đọc biến môi trường, không có chế độ diagnostic; không ghi file lúc chạy (chỉ `print` khi có exception); action được `nan_to_num` rồi `clip` về `[-1, 1]`, dạng `(2, 9)`. README của gói khai báo chỉ dùng observation được phép, demo teleop của nhóm (observation và action công khai) và tối ưu Bayes một vài offset với điểm evaluator làm reward (RULES dòng 15 cho phép dùng điểm làm training reward). Chưa có kết quả evaluator của bản này trong repo.
+- **Kiểm tra:** Chưa chạy `rules-auditor`, chưa chạy Isaac Sim. Script tối ưu Bayes và log của nó không có trong gói; RULES mục "Verification and submission" yêu cầu cung cấp được mã huấn luyện, nguồn dữ liệu và log.
+- **Git:** Branch `claude/project-thread-px6e8h` tách từ `origin/main` tại `2a0db00`. Commit, push và PR: xem lịch sử Git và PR tương ứng.
+- **Ghi chú/việc tiếp theo:** (1) chạy `rules-auditor` trên thư mục này trước khi chấm điểm (Điều 14.3); (2) kiểm tra `osqp` trên VM; (3) chạy một seed trên VM theo lệnh trong `README.txt` (`--policy .../policy.py --checkpoint .../checkpoint.npz --seconds 900`) khi pannacotta giao.
+
 ## 2026-12-03 05:55 UTC — Cập nhật file bàn giao Việc 1a sau lượt chạy đầu
 
 - **Mục tiêu:** File `participant/handoff/viec1-chay-thu-v16-xem-anh.md` vẫn ghi "pannacotta chưa chốt, chỉ làm khi bảo bắt đầu" và dùng lệnh kế hoạch ban đầu, trong khi bản `step3_v16_snapchg` đã được merge (PR #5, #6) và lượt chạy đầu đã diễn ra.
