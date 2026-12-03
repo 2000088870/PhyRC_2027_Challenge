@@ -7,7 +7,8 @@ Xưng hô và ngôn ngữ: viết tiếng Việt, giữ thuật ngữ tiếng An
 ## Bối cảnh
 
 - Mục tiêu lớn của Việc 1: hai robot gắp, nâng áo lên không trung và giữ trên 5 s. Điểm xuất phát là Step 3 v16 (`participant/step3_v16/`): R0 roll tới −45° trên cao rồi hạ đầu ngàm tới độ cao mép áo, R1 giữ. V16 **chưa có** pha nâng và giữ.
-- Việc 1a (file này) chỉ là: chạy v16 seed 0 một lần trên VM, kiểm tra cách xem ảnh realtime (phương án **(a)**: Claude trên VM tự đọc `~/phyrc_live/`), và ghi kết quả vào repo. Không sửa policy trong việc này.
+- Việc 1a (file này) chỉ là: chạy v16 seed 0 một lần trên VM với bản **`participant/step3_v16_snapchg/`** (điều khiển giống v16, thêm chụp ảnh khi ảnh camera thay đổi), kiểm tra cách xem ảnh realtime (phương án **(a)**: Claude trên VM tự đọc `~/phyrc_live/`), và ghi kết quả vào repo. Không sửa policy trong việc này. Quy trình xem ảnh và điều kiện chụp: `participant/tools/live_view/README.md`.
+- **Trạng thái 2026-12-03:** pannacotta chưa chốt bản này, đang đọc. Chỉ làm khi pannacotta bảo bắt đầu.
 - pannacotta đã xác nhận ngày 2026-12-02: 5 file runtime ở gốc repo trên VM là bản v16 (khớp `participant/step3_v16/`).
 
 ## Các bước
@@ -27,7 +28,7 @@ git log -3 --oneline
 - Đối chiếu hash (ghi kết quả vào nhật ký):
 
 ```bash
-sha256sum participant/step3_v16/* | sort -k2
+sha256sum participant/step3_v16/* participant/step3_v16_snapchg/* | sort -k2
 for f in new_policy_closed_loop.py rgbd_servo.py robot_depth.py static_robot_camera.json step3_shell.py; do sha256sum "$f"; done
 ```
 
@@ -45,25 +46,25 @@ mkdir -p output
 run="step3_v16_seed0_300s_$(date +%Y%m%d_%H%M%S)"
 echo "$run" > ~/phyrc_current_run.txt
 tmux new-session -d -s step3_v16 -n run \
-  "cd $PWD && set -o pipefail && sudo env GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0=$PWD STRETCH4_STEP3_MODE=roll-first-r0 ./run.sh python /scripts/evaluate_policy.py --policy /project/participant/step3_v16/new_policy_closed_loop.py --profile actor_rgbd --seeds 0 --seconds 300 --output /output/$run 2>&1 | tee output/$run.log; echo RUN_EXIT=\$? >> output/$run.log; exec bash"
+  "cd $PWD && set -o pipefail && sudo env GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0=$PWD STRETCH4_STEP3_MODE=roll-first-r0 ./run.sh python /scripts/evaluate_policy.py --policy /project/participant/step3_v16_snapchg/new_policy_closed_loop.py --profile actor_rgbd --seeds 0 --seconds 300 --output /output/$run 2>&1 | tee output/$run.log; echo RUN_EXIT=\$? >> output/$run.log; exec bash"
 tmux new-window -t step3_v16 -n live "cd $PWD && bash participant/tools/live_view/vm_live_watch.sh"
 ```
 
-Dùng `participant/step3_v16/...` (bản trong Git) để lượt chạy gắn được với commit. pannacotta có thể xem bằng `tmux attach -t step3_v16` (đổi cửa sổ `Ctrl+B` rồi `0`/`1`).
+Dùng `participant/step3_v16_snapchg/...` (bản trong Git) để lượt chạy gắn được với commit. Bốn file con giống byte với `participant/step3_v16/`; chỉ `new_policy_closed_loop.py` khác ở phần chụp ảnh. pannacotta có thể xem bằng `tmux attach -t step3_v16` (đổi cửa sổ `Ctrl+B` rồi `0`/`1`).
 
-Trong 2 phút đầu, xác nhận log có dòng `[STEP3] step3-r0-roll-first-v16 mode=roll-first-r0`. Nếu thấy mode khác hoặc lỗi import, dừng lượt (`tmux kill-session -t step3_v16`) và báo.
+Trong 2 phút đầu, xác nhận log có dòng `[STEP3] step3-r0-roll-first-v16 mode=roll-first-r0` và `[SNAPSHOT] image-change-v1 ...`. Nếu thấy mode khác hoặc lỗi import, dừng lượt (`tmux kill-session -t step3_v16`) và báo.
 
 ### 2. Theo dõi ảnh gần realtime (phương án a)
 
 Lặp khoảng mỗi 60 s thời gian thực cho tới khi log có `FINAL SCORE` hoặc `RUN_EXIT=`:
 
-1. Đọc `~/phyrc_live/status.md` (thời gian mô phỏng, phase, mốc `S3_*`, lỗi).
-2. Đọc ảnh `~/phyrc_live/latest_rgb.png` bằng Read khi ảnh mới hoặc khi có mốc mới; với mốc quan trọng đọc thêm `latest_depth.png`.
+1. Đọc `~/phyrc_live/status.md` (thời gian mô phỏng, phase, mốc `S3_*`, lỗi) và `new_images.txt`.
+2. Đọc ảnh `~/phyrc_live/latest.png` bằng Read. Khi có mốc mới, mở thêm các ảnh quanh mốc đó trong `~/phyrc_live/history/` và `latest_depth.png`.
 3. Ghi một dòng vào `output/<run>_notes.md`: giờ thực, `t` mô phỏng, phase/mốc, điều nhìn thấy trên ảnh (vị trí hai ngàm so với mép áo, áo có bị kéo/xê dịch, R1 có giữ không).
 
 Mốc cần chú ý theo thứ tự: `BOTH_READY`/Step1, `ALIGNED` (Step2 bàn giao), `S3_ROLL_COMPLETE` (roll ≈ −45°), `S3_TIP_HEIGHT_REACHED` (sai số độ cao ±0,7 mm), sau đó giữ tư thế. Ghi rõ nếu dừng ở mốc nào và `stop_reason`.
 
-Đánh giá luôn công cụ xem ảnh: độ trễ từ lúc policy lưu PNG tới lúc có trong `~/phyrc_live` (so `t` trong tên ảnh với `t` trong `status.md`), ảnh có bị đọc dở không, có bỏ sót mốc không.
+Đánh giá luôn công cụ xem ảnh: độ trễ từ lúc policy lưu PNG tới lúc có trong `~/phyrc_live` (so `t` trong tên ảnh với `t` trong `status.md`), ảnh có bị đọc dở không, có bỏ sót mốc không, và số ảnh `IMAGE_CHANGED_*` mỗi giây mô phỏng ở từng pha (nhiều quá hay thiếu so với chuyển động thấy được) để chỉnh ngưỡng `IMAGE_CHANGE_*`. Ghi thời gian thực của cả lượt để so với các lượt v16 trước.
 
 ### 3. Sau khi chạy xong
 

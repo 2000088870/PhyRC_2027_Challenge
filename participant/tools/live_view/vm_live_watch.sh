@@ -3,19 +3,21 @@
 # Chỉ đọc output/ của evaluator, không đụng tới policy hay tiến trình mô phỏng.
 #
 # Cách dùng (trên VM, từ thư mục gốc repo, trong một cửa sổ tmux riêng):
-#   bash participant/tools/live_view/vm_live_watch.sh            # mặc định 10 s/lần
+#   bash participant/tools/live_view/vm_live_watch.sh            # mặc định quét 1 s/lần
 #   INTERVAL=5 LIVE_DIR=$HOME/phyrc_live bash participant/tools/live_view/vm_live_watch.sh
 #
 # Kết quả trong $LIVE_DIR (mặc định ~/phyrc_live):
-#   latest_rgb.png, latest_depth.png, latest_depth_valid.png  ảnh mới nhất (ghi đè mỗi lần)
-#   history/<stamp>_rgb.png                                    giữ KEEP ảnh RGB gần nhất
+#   latest.png                    ảnh RGB (dải 5 camera) mới nhất policy vừa lưu, bất kể lý do chụp
+#   latest_depth.png              ảnh depth mới nhất (chỉ có ở các mốc policy lưu cả depth)
+#   history/<lan>_<tên gốc>.png   MỌI ảnh RGB mới theo đúng thứ tự, không bỏ ảnh nào; giữ KEEP ảnh gần nhất
+#   new_images.txt                danh sách ảnh mới chép ở lần quét gần nhất
 #   status.md                                                  tóm tắt log: phase, mốc S3_*, lỗi
 set -u
 REPO_DIR=${REPO_DIR:-$PWD}
 OUT_DIR=${OUT_DIR:-$REPO_DIR/output}
 LIVE_DIR=${LIVE_DIR:-$HOME/phyrc_live}
-INTERVAL=${INTERVAL:-10}
-KEEP=${KEEP:-40}
+INTERVAL=${INTERVAL:-1}
+KEEP=${KEEP:-400}
 ONCE=${ONCE:-0}
 
 mkdir -p "$LIVE_DIR/history"
@@ -29,22 +31,28 @@ copy_atomic() {  # chép qua file tạm rồi mv để bên kéo về không đ�
   cp -f "$src" "$dst.tmp" 2>/dev/null && mv -f "$dst.tmp" "$dst"
 }
 
-last_rgb=""
+seen="$LIVE_DIR/.seen"; touch "$seen"
+rgb=""
 while :; do
   log=$(newest "$OUT_DIR"/*.log)
   lan=$(newest -d "$OUT_DIR"/anh/lan_*/)
   lan=${lan%/}
-  rgb=""
-  [ -n "$lan" ] && rgb=$(newest "$lan"/*_rgb.png)
-
-  if [ -n "$rgb" ] && [ "$rgb" != "$last_rgb" ]; then
-    stem=${rgb%_rgb.png}
-    copy_atomic "$rgb" "$LIVE_DIR/latest_rgb.png"
-    copy_atomic "${stem}_depth.png" "$LIVE_DIR/latest_depth.png"
-    copy_atomic "${stem}_depth_valid.png" "$LIVE_DIR/latest_depth_valid.png"
-    cp -f "$rgb" "$LIVE_DIR/history/$(basename "$lan")_$(basename "$rgb")" 2>/dev/null
-    ls -1t "$LIVE_DIR"/history/*_rgb.png 2>/dev/null | tail -n +$((KEEP + 1)) | xargs -r rm -f
-    last_rgb=$rgb
+  : > "$LIVE_DIR/new_images.txt"
+  if [ -n "$lan" ]; then
+    # Mọi PNG chưa thấy, cũ trước mới sau. Ảnh RGB là mọi PNG không có đuôi _depth/_depth_valid.
+    while IFS= read -r f; do
+      name=$(basename "$f")
+      grep -qxF "$lan/$name" "$seen" && continue
+      echo "$lan/$name" >> "$seen"
+      case "$name" in
+        *_depth_valid.png) continue ;;
+        *_depth.png) copy_atomic "$f" "$LIVE_DIR/latest_depth.png" ;;
+        *) cp -f "$f" "$LIVE_DIR/history/$(basename "$lan")_$name" 2>/dev/null
+           copy_atomic "$f" "$LIVE_DIR/latest.png"; rgb=$f
+           echo "$name" >> "$LIVE_DIR/new_images.txt" ;;
+      esac
+    done < <(ls -1tr "$lan"/*.png 2>/dev/null)
+    ls -1t "$LIVE_DIR"/history/*.png 2>/dev/null | tail -n +$((KEEP + 1)) | xargs -r rm -f
   fi
 
   {
@@ -54,7 +62,8 @@ while :; do
     echo "- Thư mục ảnh: \`${lan:-chưa có}\`"
     echo "- Ảnh mới nhất: \`$(basename "${rgb:-chưa có}")\`"
     if [ -n "$lan" ]; then
-      echo "- Số ảnh RGB đã lưu: $(ls -1 "$lan"/*_rgb.png 2>/dev/null | wc -l)"
+      echo "- Số ảnh đã lưu trong lượt: $(ls -1 "$lan"/*.png 2>/dev/null | grep -vc '_depth')"
+      echo "- Ảnh mới ở lần quét này: $(wc -l < "$LIVE_DIR/new_images.txt")"
     fi
     if [ -n "$log" ]; then
       t=$(grep -a '^\[RGBD\] {' "$log" | tail -n 1 | grep -ao '"t": *[0-9.]*' | head -n 1 | grep -ao '[0-9.]*$')
