@@ -11,8 +11,8 @@ Phần này để ai mở repo trên VM (VS Code Remote-SSH) cũng biết nhóm 
 | Việc | Trạng thái | Ghi chú |
 |---|---|---|
 | **Việc 1 · Hai robot gắp, nâng áo lên không trung và giữ trên 5 s** | Đang làm | Điểm xuất phát là `participant/step3_v16/` (R0 roll −45° rồi hạ ngàm tới mép áo, R1 giữ). V16 chưa có pha nâng và giữ; dự kiến làm ở bản v17 sau khi có kết quả VM của v16. |
-| Chạy v16 seed 0 trên VM | Đã bàn giao cho Claude trên VM, chưa chạy | pannacotta đã xác nhận 5 file trên VM là v16. Hướng dẫn: [`participant/handoff/viec1-chay-thu-v16-xem-anh.md`](participant/handoff/viec1-chay-thu-v16-xem-anh.md). |
-| Xem ảnh/log gần realtime khi VM đang chạy | Chốt phương án (a), chưa thử trên VM | `participant/tools/live_view/vm_live_watch.sh` gom ảnh mới nhất vào `~/phyrc_live`; Claude trong VS Code trên VM đọc trực tiếp. `pull_live.ps1` (kéo về Windows) là phương án dự phòng. |
+| Chạy v16 seed 0 trên VM | Đã viết bàn giao, tạm chờ pannacotta chốt, chưa chạy | pannacotta đã xác nhận 5 file trên VM là v16. Hướng dẫn: [`participant/handoff/viec1-chay-thu-v16-xem-anh.md`](participant/handoff/viec1-chay-thu-v16-xem-anh.md). |
+| Xem ảnh/log gần realtime khi VM đang chạy | Phương án (a); bản chụp theo thay đổi ảnh đang chờ pannacotta đọc, chưa thử trên VM | Policy `participant/step3_v16_snapchg/` (điều khiển như v16, chụp thêm khi ảnh camera đổi, tối đa 4 ảnh/s mô phỏng). `vm_live_watch.sh` quét 1 s, chép mọi ảnh mới vào `~/phyrc_live`. Quy trình: [`participant/tools/live_view/README.md`](participant/tools/live_view/README.md). |
 
 **Bước tiếp theo:** (1) chạy v16 seed 0 kèm `vm_live_watch.sh`; (2) đọc log và ảnh để xác nhận `S3_ROLL_COMPLETE`, `S3_TIP_HEIGHT_REACHED` và vị trí đầu ngàm so với mép áo; (3) thiết kế pha đóng ngàm, nâng đồng thời hai robot và giữ ≥ 5 s, với điều kiện chuyển bước đo từ RGB-D theo AGENTS.md Điều 4.
 

@@ -33,5 +33,5 @@ Thông tin môi trường VM (ghi ngày 2026-12-02):
 
 - Repo: `/home/nguyenchianh7777/PhyRC_2027_Challenge`; người dùng đăng nhập SSH bằng tài khoản khác (`$HOME` riêng), nên lệnh `run.sh` chạy qua `sudo env GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0="$PWD" ...`. Lệnh đầy đủ trong tmux nằm ở `README.md`, mục chạy v16.
 - Output: log `output/<run>.log` (tee), kết quả evaluator `output/<run>/`, ảnh và `servo_trace.jsonl` ở `output/anh/lan_MMDD_HHMMSS/`.
-- Xem ảnh trong lúc chạy: `participant/tools/live_view/` (`vm_live_watch.sh` gom ảnh mới nhất và `status.md` vào `~/phyrc_live`). Claude trên VM có thể đọc trực tiếp `~/phyrc_live/latest_rgb.png` và `status.md` bằng Read để theo dõi.
+- Xem ảnh trong lúc chạy: đọc `participant/tools/live_view/README.md`. Policy quyết định khi nào chụp (bản `participant/step3_v16_snapchg/` chụp thêm khi ảnh camera thay đổi); `vm_live_watch.sh` quét mỗi 1 s, chép mọi ảnh mới vào `~/phyrc_live/` (`latest.png`, `history/`, `new_images.txt`, `status.md`). Claude trên VM đọc các file này bằng Read.
 - Mỗi lượt chạy hoặc sửa policy: ghi `README_NHAT_KY.md` (dùng `/nhat-ky`), cập nhật mục "Đang làm" trong `README.md` nếu trạng thái đổi, commit lên branch riêng và mở PR, không push thẳng `main`.

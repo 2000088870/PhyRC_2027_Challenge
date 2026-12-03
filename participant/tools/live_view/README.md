@@ -1,49 +1,55 @@
-# Xem ảnh và log của lượt chạy VM gần thời gian thực
+# Xem ảnh camera và log gần thời gian thực khi VM đang chạy
 
-Mục đích: trong lúc Isaac Sim chạy policy trên VM (thường 5–15 phút thực cho 300 s mô phỏng), pannacotta và Claude đều xem được ảnh RGB-D mới nhất mà policy lưu ra và các mốc quan trọng trong log, không phải đợi chạy xong mới tải về.
+## Hai tầng khác nhau, đừng nhầm
 
-Hai script chỉ **đọc** thư mục `output/` của evaluator. Chúng không nạp vào policy, không đổi action, không ảnh hưởng điểm (RULES.md không liên quan).
+| Tầng | Ai quyết định | Tần số |
+|---|---|---|
+| **Policy chụp ảnh** (ghi PNG vào `output/anh/lan_*/`) | Code policy | v16 gốc: 5 s mô phỏng/ảnh, 2 s ở pha theo dõi, cộng các sự kiện (đổi pha, roll đổi ≥ 10°, sweep đổi). Bản **`step3_v16_snapchg`**: thêm chụp **khi ảnh camera thay đổi**, tối đa 4 ảnh/giây mô phỏng. |
+| **Watcher chép ảnh ra chỗ xem** (`vm_live_watch.sh`) | Script này | Quét mỗi **1 s thời gian thực**, chép **mọi** ảnh mới theo thứ tự, không bỏ ảnh nào. |
 
-## Luồng dữ liệu
+Watcher không tạo ảnh. Muốn có nhiều ảnh hơn khi camera thay đổi thì phải chạy policy bản `snapchg`.
 
-```
-VM: policy ghi output/anh/lan_*/tXXXX_rgb.png + output/<run>.log
- └─ vm_live_watch.sh (tmux cửa sổ 2, mỗi 10 s)
-      └─ ~/phyrc_live/{latest_rgb.png, latest_depth.png, status.md, history/}
-           ├─ pannacotta: mở trực tiếp trong VS Code Remote-SSH (ảnh tự làm mới khi file đổi)
-           └─ pull_live.ps1 trên Windows (scp mỗi 10 s, dùng ~/.ssh/config của VS Code)
-                └─ C:\PhyRC_live\  ← Claude đọc thư mục này qua quyền truy cập thư mục trên máy Windows
-```
+## Điều kiện "ảnh camera thay đổi" (bản `step3_v16_snapchg`)
 
-## Bước 1 · Trên VM (terminal VS Code Remote-SSH)
+Sau khi policy tính xong action ở mỗi bước, nếu bước đó chưa có lý do chụp nào khác:
 
-Cửa sổ tmux thứ nhất chạy policy như bình thường (xem `README.md` gốc, mục chạy v16). Mở cửa sổ thứ hai trong cùng phiên bằng `Ctrl+B` rồi `C`, sau đó:
+1. Lấy ảnh RGB của từng camera trong `obs['rgb']`, lấy mẫu thưa 1/8 mỗi chiều, chuyển sang xám.
+2. So với ảnh xám của lần chụp gần nhất: pixel được coi là đổi nếu lệch quá **12** mức xám.
+3. Nếu ở một camera bất kỳ có ít nhất **2 %** pixel đổi, và đã qua ít nhất **0,25 s mô phỏng** kể từ ảnh "thay đổi" trước, thì chụp. Tên file là `tXXXX.XX_IMAGE_CHANGED_C<số camera>.png`, ví dụ `t0061.25_IMAGE_CHANGED_C02.png` (camera 0 và 2 đổi).
 
-```bash
-cd /home/nguyenchianh7777/PhyRC_2027_Challenge
-bash participant/tools/live_view/vm_live_watch.sh
-```
+Các ngưỡng là giả thuyết ban đầu, đặt ở đầu `participant/step3_v16_snapchg/new_policy_closed_loop.py` (`IMAGE_CHANGE_*`). Log khởi động in dòng `[SNAPSHOT] image-change-v1 ...` với các ngưỡng đang dùng. Phép so sánh chỉ đọc quan sát công khai, chạy sau khi action đã tính, nên không đổi hành vi robot. Bốn file còn lại giống byte với `participant/step3_v16/`. Mỗi lần so sánh tốn khoảng 0,2 ms; mỗi ảnh PNG lưu thêm làm chậm thời gian thực, không đổi thời gian mô phỏng.
 
-Chuyển qua lại giữa hai cửa sổ bằng `Ctrl+B` rồi `0` / `1`. Trong VS Code, mở `~/phyrc_live/latest_rgb.png` và `~/phyrc_live/status.md`; VS Code tự tải lại khi file thay đổi.
+## Quy trình xem realtime (phương án a, trên VM)
 
-Biến môi trường tùy chọn: `INTERVAL` (giây, mặc định 10), `LIVE_DIR` (mặc định `~/phyrc_live`), `KEEP` (số ảnh giữ trong `history/`, mặc định 40), `ONCE=1` (chạy một lần rồi thoát, dùng để thử).
+1. **Pull repo trên VM:** `cd /home/nguyenchianh7777/PhyRC_2027_Challenge && git pull --ff-only`.
+2. **Mở tmux và chạy policy** (cửa sổ `run`): lệnh đầy đủ ở `participant/handoff/viec1-chay-thu-v16-xem-anh.md`, bước 1.
+3. **Mở cửa sổ thứ hai** (`Ctrl+B` rồi `C`) và chạy watcher:
+   ```bash
+   cd /home/nguyenchianh7777/PhyRC_2027_Challenge
+   bash participant/tools/live_view/vm_live_watch.sh
+   ```
+4. **Xem:**
+   - pannacotta: trong VS Code mở `~/phyrc_live/latest.png` (tự làm mới khi file đổi) và `~/phyrc_live/status.md`. Muốn xem lại cả chuỗi thì mở thư mục `~/phyrc_live/history/`.
+   - Claude trong VS Code: đọc `~/phyrc_live/new_images.txt` để biết ảnh nào vừa có, đọc `status.md` và `latest.png` bằng Read.
+5. **Dừng:** khi log có `FINAL SCORE` hoặc `RUN_EXIT=`, nhấn `Ctrl+C` ở cửa sổ watcher.
 
-`status.md` gồm: file log đang ghi, thư mục `lan_*`, ảnh mới nhất, số ảnh, thời gian mô phỏng gần nhất (trường `t` của dòng `[RGBD]`), tiến trình còn chạy hay không, 25 dòng mốc gần nhất (`[STEP3]`, `S3_*`, `BOTH_*`, `FINAL SCORE`, lỗi) và 5 dòng cuối log.
+Nội dung `~/phyrc_live/`:
 
-## Bước 2 · Trên Windows (để Claude cùng xem)
+| File | Nội dung |
+|---|---|
+| `latest.png` | Ảnh RGB (dải các camera, có đánh dấu) mới nhất mà policy vừa lưu, bất kể lý do chụp |
+| `latest_depth.png` | Ảnh depth mới nhất (chỉ có ở các mốc policy lưu cả depth) |
+| `history/` | Mọi ảnh RGB mới theo thứ tự, giữ 400 ảnh gần nhất (`KEEP`) |
+| `new_images.txt` | Ảnh mới ở lần quét vừa rồi |
+| `status.md` | File log, thư mục ảnh, ảnh mới nhất, số ảnh, thời gian mô phỏng, mốc `[STEP3]`/`S3_*`/lỗi, 5 dòng cuối log |
 
-Mở PowerShell, thay `<host>` bằng tên host mà VS Code dùng trong `C:\Users\<user>\.ssh\config`:
+Biến môi trường của watcher: `INTERVAL` (giây, mặc định 1), `LIVE_DIR` (mặc định `~/phyrc_live`), `KEEP` (mặc định 400), `ONCE=1` (quét một lần rồi thoát). Watcher nhớ ảnh đã chép trong `~/phyrc_live/.seen`, nên khởi động lại không chép trùng.
 
-```powershell
-cd <thư mục repo trên Windows>\participant\tools\live_view
-powershell -ExecutionPolicy Bypass -File pull_live.ps1 -HostAlias <host>
-```
+## Dự phòng: xem trên Windows
 
-Script cần SSH đăng nhập bằng key (không hỏi mật khẩu). Nếu `scp` báo `Permission denied`, VS Code đang đăng nhập bằng mật khẩu và cần thêm key trước.
-
-Sau đó cấp cho Claude quyền đọc thư mục `C:\PhyRC_live` trên máy Windows. Claude đọc `status.md` và `latest_rgb.png` theo chu kỳ để theo dõi các mốc như `S3_ROLL_COMPLETE`, `S3_TIP_HEIGHT_REACHED`.
+`pull_live.ps1` kéo `~/phyrc_live` về `C:\PhyRC_live` qua host SSH của VS Code (`-HostAlias gcp-newmain`). Không cần nếu dùng phương án a.
 
 ## Đã kiểm tra
 
-- `vm_live_watch.sh`: thử trong container cloud với thư mục `output/` giả (2 bộ ảnh, 1 log), `ONCE=1`; tạo đúng `latest_*.png`, `history/` và `status.md`. Chưa chạy trên VM thật.
-- `pull_live.ps1`: chưa chạy trên Windows.
+- `vm_live_watch.sh`: thử `ONCE=1` trong container cloud với `output/` giả. Chép đủ mọi PNG mới (kể cả tên `IMAGE_CHANGED_*`, không chỉ `*_rgb.png`), lần quét sau chỉ chép ảnh mới. Chưa chạy trên VM.
+- `image_signature`/`changed_cameras`: thử với ảnh ngẫu nhiên 256×256: ảnh giống hệt hoặc nhiễu ±5 không kích hoạt; vùng 60×60 px đổi ở camera 2 kích hoạt đúng `[2]`; vùng 20×20 px (0,6 %) không kích hoạt. Chưa chạy trong Isaac Sim.

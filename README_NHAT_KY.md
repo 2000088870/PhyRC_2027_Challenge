@@ -10,6 +10,22 @@ Phân biệt với các tài liệu khác:
 
 ---
 
+## 2026-12-03 11:20 — Chụp ảnh khi ảnh camera thay đổi và sửa watcher chép mọi ảnh mới
+
+- **Mục tiêu:** pannacotta phản hồi: quy trình xem realtime chưa rõ, và tần số chụp không nên cố định mà phải chụp khi ảnh camera thay đổi. Chưa chốt, pannacotta cần đọc trước.
+- **Phạm vi:** `participant/step3_v16_snapchg/` (mới), `participant/tools/live_view/`, `participant/handoff/viec1-chay-thu-v16-xem-anh.md`, `CLAUDE.md`, `README.md`, `README_NHAT_KY.md`. `participant/step3_v16/` giữ nguyên làm baseline.
+- **Thay đổi:**
+  - Đọc lại code v16: policy chụp mỗi 5 s mô phỏng (2 s ở pha theo dõi, 5 s khi `S3_HOLD`/`S3_STOP`) cộng các sự kiện. Con số 10 s trước đây là chu kỳ quét của watcher, không phải tần số chụp. Phát hiện lỗi của watcher bản trước: chỉ nhận `*_rgb.png` và chỉ chép ảnh mới nhất, nên bỏ sót ảnh có tên `tXXXX.X_<TAG>.png` và các ảnh giữa hai lần quét.
+  - `participant/step3_v16_snapchg/` (mới): chép 5 file v16; 4 file con giống byte. `new_policy_closed_loop.py` thêm `image_signature`/`changed_cameras` và hằng `IMAGE_CHANGE_*` (lấy mẫu 1/8, lệch > 12 mức xám, ≥ 2 % pixel ở một camera, cách nhau ≥ 0,25 s mô phỏng). Chỉ đọc `obs['rgb']`, chạy sau khi tính action. Tên ảnh `tXXXX.XX_IMAGE_CHANGED_C<camera>.png`; ảnh định kỳ ngoài pha theo dõi đổi sang 2 chữ số thập phân. Log in `[SNAPSHOT] image-change-v1 ...`.
+  - `vm_live_watch.sh`: quét 1 s, chép mọi PNG mới theo thứ tự vào `history/` (giữ 400), `latest.png` thay `latest_rgb.png`, thêm `new_images.txt`, nhớ ảnh đã chép trong `.seen`.
+  - `participant/tools/live_view/README.md`: viết lại, tách rõ tầng policy chụp và tầng watcher, quy trình 5 bước.
+  - File bàn giao: đổi sang `step3_v16_snapchg`, thêm trạng thái "chờ pannacotta chốt", thêm việc đo số ảnh `IMAGE_CHANGED_*` để chỉnh ngưỡng.
+- **Lệnh/thử nghiệm:** `python3 -m py_compile`; `cmp` 4 file con với v16; thử `changed_cameras` với ảnh ngẫu nhiên 5×256×256 (giống hệt, nhiễu ±5, vùng 60×60, vùng 20×20); thử watcher `ONCE=1` hai lần trên `output/` giả.
+- **Kết quả:** Giống hệt và nhiễu ±5 → không chụp; vùng 60×60 ở camera 2 → `[2]`; vùng 20×20 (0,6 %) → không chụp; ~0,2 ms/lần so sánh. Watcher chép đủ 4 ảnh (kể cả tên `IMAGE_CHANGED_*`), lần sau chỉ chép ảnh mới.
+- **Kiểm tra:** Chưa chạy `step3_v16_snapchg` trong Isaac Sim, chưa chạy watcher trên VM. Chưa gọi `rules-auditor` (lượt dự kiến là chẩn đoán, không dùng làm điểm).
+- **Git:** Branch `claude/project-thread-p9ztrx` tạo lại từ `main` tại `a961a88`. Commit, push và PR: xem lịch sử Git.
+- **Ghi chú/việc tiếp theo:** Chờ pannacotta đọc và chốt trước khi merge và giao Claude trên VM chạy. Ngưỡng `IMAGE_CHANGE_*` cần chỉnh theo số ảnh thực tế ở lượt VM đầu tiên.
+
 ## 2026-12-02 23:05 — Chốt xem ảnh phương án (a) và bàn giao Việc 1a cho Claude trên VM
 
 - **Mục tiêu:** pannacotta chọn phương án (a): Claude Code trong VS Code trên VM tự đọc `~/phyrc_live/`. Giao cho phiên đó chạy thử v16 seed 0 một lần và theo dõi ảnh realtime, làm theo repo trên GitHub.
