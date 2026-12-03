@@ -10,6 +10,28 @@ Phân biệt với các tài liệu khác:
 
 ---
 
+## 2026-12-03 05:30 UTC — Chạy thử `step3_v16_snapchg` seed 0 trên VM (dừng thủ công ở t ≈ 88 s) và thử xem ảnh realtime
+
+- **Mục tiêu:** Việc 1a: chạy bản `participant/step3_v16_snapchg/` một lượt trên VM, kiểm tra cách xem ảnh gần realtime và số ảnh do điều kiện "ảnh camera thay đổi" tạo ra. Lượt chẩn đoán, không dùng làm điểm chính thức.
+- **Phạm vi:** Chỉ chạy và đo. Không sửa policy, `src/`, `config/`, `docs/competition/`. Chỉ sửa `README.md` (hai dòng "Đang làm" và bước tiếp theo) và `README_NHAT_KY.md`.
+- **Thay đổi (môi trường, không nằm trong Git):** Chạy từ worktree `/home/leanh8102007pc/PhyRC_panna` (nhánh `claude/dong-bo-vm-1202`, commit `1edf037`, working tree sạch). Các thư mục `cache`, `output`, `.runtime` là symlink tới thư mục dùng chung của VM. Ảnh xem realtime nằm ở `/home/leanh8102007pc/phyrc_live/`.
+- **Lệnh/thử nghiệm:**
+  - Lượt chính: `STRETCH4_STEP3_MODE=roll-first-r0 ./run.sh python /scripts/evaluate_policy.py --policy /project/participant/step3_v16_snapchg/new_policy_closed_loop.py --profile actor_rgbd --seeds 0 --seconds 300 --output /output/step3_v16_snapchg_seed0_300s_20261203_044429`, chạy trong tmux dưới root, bắt đầu 04:44:29 UTC. Watcher `vm_live_watch.sh` chạy ở cửa sổ tmux thứ hai (`LIVE_DIR=/home/leanh8102007pc/phyrc_live`).
+  - Dừng: pannacotta cho phép dừng; mình chạy `docker stop wonderful_fermat` lúc khoảng 05:27 UTC rồi đóng phiên tmux. Log ghi `RUN_EXIT=137`. Lượt chưa kết thúc tự nhiên.
+  - Lượt đầu bị hủy: bắt đầu 04:38:08 UTC (`step3_v16_snapchg_seed0_300s_20261203_043808`), bị bấm `Ctrl+C` ở cửa sổ log lúc t ≈ 4 s mô phỏng (`RUN_EXIT=130`). Container `cool_boyd` vẫn chạy khoảng 5 phút cho tới khi mình chạy `docker stop cool_boyd`. Kết quả của lượt này vẫn giữ ở `output/step3_v16_snapchg_seed0_300s_20261203_043808*` và `output/anh/lan_1203_043955/`. Bài học: `Ctrl+C` trong cửa sổ `run` chỉ dừng phần `tee`, không dừng container; rời cửa sổ bằng `Ctrl+B` rồi `D`.
+- **Kết quả (lượt 044429):**
+  - Log có đủ `[STEP3] step3-r0-roll-first-v16 mode=roll-first-r0` và `[SNAPSHOT] image-change-v1 stride=8 pixel_delta=12 fraction=0.02 cooldown_s=0.25`. Không có `Traceback` hay `EXCEPTION`. `stop_reason` luôn là `None`.
+  - Thời gian mô phỏng đạt khoảng 88 s trên 300 s. Mốc chuyển pha theo log (giây mô phỏng ở bản ghi `[RGBD]` gần nhất trước dòng đó): `S3_PREFLIGHT` ≈ 26,5; `S3_ROLL` ≈ 27,0 (`S3_HIGH_ROLL_STARTED` ≈ 27,1); `S3_LOWER` ≈ 31,7; `S3_ROLL_COMPLETE` ≈ 32,6; `S3_VERIFY` ≈ 72,6; `S3_TIP_HEIGHT_REACHED` ≈ 73,0. Ở lúc dừng, phase là `S3_VERIFY`.
+  - Không có `FINAL SCORE`, không có `result.json`; thư mục `output/step3_v16_snapchg_seed0_300s_20261203_044429/episodes/` chỉ có `samples.jsonl`. Không có điểm cho lượt này.
+  - Chưa xác nhận bằng ảnh vị trí đầu ngàm so với mép áo ở `S3_TIP_HEIGHT_REACHED`; mới xác nhận mốc qua log.
+  - Tốc độ: khoảng 28 s thực cho mỗi giây mô phỏng (t = 10 s lúc 04:49:40, t = 70 s lúc 05:18:02). Nếu chạy đủ 300 s thì cần khoảng 2 giờ 20 phút. Ước lượng "52–72 phút mỗi lượt" mình đưa ra trước đó dựa vào thời gian ghi log của các lượt v10–v15 là sai, vì các lượt đó có thể đã dừng sớm. Ghi chú "5–15 phút thực" trong `participant/tools/live_view/README.md` cũng không đúng với lượt này (chưa sửa).
+  - Số ảnh: 266 PNG trong `output/anh/lan_1203_044532/` đến t ≈ 88 s (khoảng 95 MB): 138 ảnh `IMAGE_CHANGED_C*`, 42 `depth`, 42 `depth_valid`, 36 `rgb`, còn lại theo sự kiện. Ở pha `NAV` (robot đang đi) policy chụp gần như đúng mức tối đa 4 ảnh/s, với cả 5 camera cùng "đổi" (`C01234`). Ngưỡng 2% pixel quá nhạy khi robot di chuyển; đây chỉ là nhận xét từ một lượt, chưa chỉnh ngưỡng.
+  - Watcher chạy được: `latest.png`, `history/` và `status.md` cập nhật mỗi 1 s, Claude đọc được ảnh qua `Read`. Hai lỗi đã thấy: (1) watcher lấy thư mục `lan_*` mới nhất, nên trước khi lượt mới tạo thư mục ảnh thì nó chép ảnh của lượt cũ vào `history/` (đã xóa tay 57 ảnh cũ trong `/home/leanh8102007pc/phyrc_live/history/`, được pannacotta cho phép); (2) `status.md` ghi thời gian mô phỏng là `?` vì watcher tìm trường `"t"` trong khi log `[RGBD]` dùng `"time"`.
+  - Docker báo container `unhealthy` (chuỗi 69 lần kiểm tra thất bại) trong khi log và ảnh vẫn tiến đều. Nguyên nhân chưa biết.
+- **Kiểm tra:** Không chạy test tự động. Chưa gọi `rules-auditor` (lượt chẩn đoán, `SNAP=True`; bản nộp bài phải đặt `SNAP=False` theo ghi chú của nhóm). Chưa đọc ảnh các mốc để đối chiếu vị trí ngàm.
+- **Git:** Branch `claude/dong-bo-vm-1202`. Commit `1edf037` đã push và đối chiếu hash với remote `panna` trước đó. Commit và push của mục này: xem lịch sử Git và trạng thái remote `panna`.
+- **Ghi chú/việc tiếp theo:** (1) Xem ảnh quanh `S3_TIP_HEIGHT_REACHED` (t ≈ 73 s) trong `output/anh/lan_1203_044532/` để xác nhận vị trí đầu ngàm. (2) Chỉnh ngưỡng `IMAGE_CHANGE_*` hoặc chỉ bật chụp theo thay đổi từ pha `S3_*`. (3) Sửa watcher: lọc theo lượt chạy hiện tại và đọc trường `"time"`. (4) Sửa ghi chú thời gian trong `participant/tools/live_view/README.md`. (5) Quyết định có chạy lại để đủ 300 s hay không (khoảng 2 giờ 20 phút).
+
 ## 2026-12-03 04:20 UTC — Bổ sung `.gitignore` cho thư mục dữ liệu dùng chung và file lớn
 
 - **Mục tiêu:** Để repo chạy được từ một worktree riêng (`/home/leanh8102007pc/PhyRC_panna`) mà không kéo dữ liệu lớn hay symlink vào Git, và để lượt chạy VM sắp tới gắn với một commit sạch (không bị đánh dấu dirty).

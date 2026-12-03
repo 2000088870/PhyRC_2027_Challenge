@@ -11,10 +11,10 @@ Phần này để ai mở repo trên VM (VS Code Remote-SSH) cũng biết nhóm 
 | Việc | Trạng thái | Ghi chú |
 |---|---|---|
 | **Việc 1 · Hai robot gắp, nâng áo lên không trung và giữ trên 5 s** | Đang làm | Điểm xuất phát là `participant/step3_v16/` (R0 roll −45° rồi hạ ngàm tới mép áo, R1 giữ). V16 chưa có pha nâng và giữ; dự kiến làm ở bản v17 sau khi có kết quả VM của v16. |
-| Chạy v16 seed 0 trên VM | Đã viết bàn giao, tạm chờ pannacotta chốt, chưa chạy | pannacotta đã xác nhận 5 file trên VM là v16. Hướng dẫn: [`participant/handoff/viec1-chay-thu-v16-xem-anh.md`](participant/handoff/viec1-chay-thu-v16-xem-anh.md). |
-| Xem ảnh/log gần realtime khi VM đang chạy | Phương án (a); bản chụp theo thay đổi ảnh đang chờ pannacotta đọc, chưa thử trên VM | Policy `participant/step3_v16_snapchg/` (điều khiển như v16, chụp thêm khi ảnh camera đổi, tối đa 4 ảnh/s mô phỏng). `vm_live_watch.sh` quét 1 s, chép mọi ảnh mới vào `~/phyrc_live`. Quy trình: [`participant/tools/live_view/README.md`](participant/tools/live_view/README.md). |
+| Chạy v16 seed 0 trên VM | Đã chạy một phần (2026-12-03), dừng thủ công ở t ≈ 88 s mô phỏng, chưa có điểm | Bản `step3_v16_snapchg`, lượt `step3_v16_snapchg_seed0_300s_20261203_044429`. Đã qua `S3_ROLL_COMPLETE` (t ≈ 32,6 s) và `S3_TIP_HEIGHT_REACHED` (t ≈ 73,0 s), đang ở `S3_VERIFY`. Chi tiết và số đo: mục 2026-12-03 trong [`README_NHAT_KY.md`](README_NHAT_KY.md). Hướng dẫn: [`participant/handoff/viec1-chay-thu-v16-xem-anh.md`](participant/handoff/viec1-chay-thu-v16-xem-anh.md). |
+| Xem ảnh/log gần realtime khi VM đang chạy | Đã thử trên VM, chạy được; ngưỡng chụp theo ảnh đổi còn quá nhạy | Policy `participant/step3_v16_snapchg/` (điều khiển như v16, chụp thêm khi ảnh camera đổi, tối đa 4 ảnh/s mô phỏng). `vm_live_watch.sh` quét 1 s, chép mọi ảnh mới vào `~/phyrc_live`. Quy trình: [`participant/tools/live_view/README.md`](participant/tools/live_view/README.md). |
 
-**Bước tiếp theo:** (1) chạy v16 seed 0 kèm `vm_live_watch.sh`; (2) đọc log và ảnh để xác nhận `S3_ROLL_COMPLETE`, `S3_TIP_HEIGHT_REACHED` và vị trí đầu ngàm so với mép áo; (3) thiết kế pha đóng ngàm, nâng đồng thời hai robot và giữ ≥ 5 s, với điều kiện chuyển bước đo từ RGB-D theo AGENTS.md Điều 4.
+**Bước tiếp theo:** (1) xem lại ảnh của lượt 2026-12-03 (`output/anh/lan_1203_044532/`) để xác nhận vị trí đầu ngàm so với mép áo ở `S3_TIP_HEIGHT_REACHED` (hiện mới xác nhận mốc qua log, chưa xác nhận bằng ảnh); chỉnh ngưỡng `IMAGE_CHANGE_*` (đang chụp khoảng 3 ảnh/s mô phỏng) và sửa watcher (xem nhật ký); chạy lại nếu cần đủ 300 s; (2) thiết kế pha đóng ngàm, nâng đồng thời hai robot và giữ ≥ 5 s, với điều kiện chuyển bước đo từ RGB-D theo AGENTS.md Điều 4.
 
 ## Nhật ký phát triển phần gắp áo
 
