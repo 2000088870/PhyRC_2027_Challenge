@@ -10,6 +10,17 @@ Phân biệt với các tài liệu khác:
 
 ---
 
+## 2026-12-03 05:55 UTC — Cập nhật file bàn giao Việc 1a sau lượt chạy đầu
+
+- **Mục tiêu:** File `participant/handoff/viec1-chay-thu-v16-xem-anh.md` vẫn ghi "pannacotta chưa chốt, chỉ làm khi bảo bắt đầu" và dùng lệnh kế hoạch ban đầu, trong khi bản `step3_v16_snapchg` đã được merge (PR #5, #6) và lượt chạy đầu đã diễn ra.
+- **Phạm vi:** Chỉ `participant/handoff/viec1-chay-thu-v16-xem-anh.md` và `README_NHAT_KY.md`. Không sửa policy, `src/`, `config/`.
+- **Thay đổi:** Sửa dòng trạng thái; thêm mục "Cập nhật 2026-12-03" gồm môi trường worktree và symlink, lệnh đã chạy được trên VM (tmux dưới root, watcher chạy bằng `leanh8102007pc` với `LIVE_DIR`), thời gian thực tế (khoảng 28 s thực mỗi giây mô phỏng), cảnh báo không bấm `Ctrl+C` trong cửa sổ `run`, hai lỗi watcher, ngưỡng chụp, điểm dừng ở `S3_VERIFY` và việc còn mở; sửa dòng yêu cầu remote ở bước 0 (remote chính là `panna`); ghi chú các bước gốc là kế hoạch ban đầu. Sửa một chi tiết trong mục nhật ký 05:30 UTC: giờ cập nhật nhật ký là trước 05:50 UTC (đã ghi nhầm "khoảng 06:00 UTC").
+- **Lệnh/thử nghiệm:** Không chạy mô phỏng. Các lệnh trong mục mới là các lệnh đã chạy thành công ở lượt 044429.
+- **Kết quả:** File bàn giao khớp với thực tế đã xảy ra. Chưa kiểm tra lại bằng lượt chạy mới.
+- **Kiểm tra:** `git diff --check`. Chưa chạy lại các lệnh trong mục mới.
+- **Git:** Branch `claude/cap-nhat-ban-giao-1203` tách từ `main` tại `2332c61`. Commit, push và PR: xem lịch sử Git và PR tương ứng.
+- **Ghi chú/việc tiếp theo:** Sửa watcher, chỉnh ngưỡng chụp và sửa ghi chú thời gian trong `participant/tools/live_view/README.md` khi pannacotta giao.
+
 ## 2026-12-03 05:30 UTC — Chạy thử `step3_v16_snapchg` seed 0 trên VM (dừng thủ công ở t ≈ 88 s) và thử xem ảnh realtime
 
 - **Mục tiêu:** Việc 1a: chạy bản `participant/step3_v16_snapchg/` một lượt trên VM, kiểm tra cách xem ảnh gần realtime và số ảnh do điều kiện "ảnh camera thay đổi" tạo ra. Lượt chẩn đoán, không dùng làm điểm chính thức. pannacotta xác nhận mục đích chỉ là kiểm tra khâu chụp ảnh realtime, chưa sửa bước gắp áo.
@@ -23,7 +34,7 @@ Phân biệt với các tài liệu khác:
   - Log có đủ `[STEP3] step3-r0-roll-first-v16 mode=roll-first-r0` và `[SNAPSHOT] image-change-v1 stride=8 pixel_delta=12 fraction=0.02 cooldown_s=0.25`. Không có `Traceback` hay `EXCEPTION`. `stop_reason` luôn là `None`.
   - Thời gian mô phỏng đạt khoảng 88 s trên 300 s. Mốc chuyển pha theo log (giây mô phỏng ở bản ghi `[RGBD]` gần nhất trước dòng đó): `S3_PREFLIGHT` ≈ 26,5; `S3_ROLL` ≈ 27,0 (`S3_HIGH_ROLL_STARTED` ≈ 27,1); `S3_LOWER` ≈ 31,7; `S3_ROLL_COMPLETE` ≈ 32,6; `S3_VERIFY` ≈ 72,6; `S3_TIP_HEIGHT_REACHED` ≈ 73,0. Ở lúc dừng, phase là `S3_VERIFY`.
   - Không có `FINAL SCORE`, không có `result.json`; thư mục `output/step3_v16_snapchg_seed0_300s_20261203_044429/episodes/` chỉ có `samples.jsonl`. Không có điểm cho lượt này.
-  - Đọc lại ảnh và số đo trong log sau khi dừng (cập nhật 2026-12-03 khoảng 06:00 UTC). Đọc bằng mắt các ảnh RGB `t0027.03`, `t0032.63`, `t0073.03`, `t0089.03` và depth `t0073.03` trong `output/anh/lan_1203_044532/`: ở t = 27 s ngàm hai robot nằm cạnh gấu áo; ở t = 32,6 s camera của R0 nghiêng rõ (cổ tay đã xoay), camera R1 gần như không đổi; áo nằm phẳng trên bàn ở mọi mốc (v16 chưa có pha nâng). Ảnh ở t = 73 s và t = 89 s giống hệt nhau ở camera 1–4. Ảnh 256 px, một góc nhìn, nên không đo được khoảng hở thực từ ảnh.
+  - Đọc lại ảnh và số đo trong log sau khi dừng (cập nhật 2026-12-03, trước 05:50 UTC). Đọc bằng mắt các ảnh RGB `t0027.03`, `t0032.63`, `t0073.03`, `t0089.03` và depth `t0073.03` trong `output/anh/lan_1203_044532/`: ở t = 27 s ngàm hai robot nằm cạnh gấu áo; ở t = 32,6 s camera của R0 nghiêng rõ (cổ tay đã xoay), camera R1 gần như không đổi; áo nằm phẳng trên bàn ở mọi mốc (v16 chưa có pha nâng). Ảnh ở t = 73 s và t = 89 s giống hệt nhau ở camera 1–4. Ảnh 256 px, một góc nhìn, nên không đo được khoảng hở thực từ ảnh.
   - Số đo từ log (`[RGBD]`, R0): roll đạt −45,5° lúc t = 32,6 s và giữ nguyên; độ cao đầu ngàm `lower_tip_height_m` giảm từ 0,121 m (t = 32,6 s) xuống 0,0185 m (t ≥ 81 s), mục tiêu `target_height_m` = 0,0180 m, sai số khoảng 0,5 mm. Từ t ≈ 73 s đến 89 s phase là `S3_VERIFY` với `waiting_robots=[1]` (R1 đang được chờ) và `step3_complete=false`, `stop_reason=None`; không thấy chuyển phase tiếp trong khoảng đó.
   - Tốc độ: khoảng 28 s thực cho mỗi giây mô phỏng (t = 10 s lúc 04:49:40, t = 70 s lúc 05:18:02). Nếu chạy đủ 300 s thì cần khoảng 2 giờ 20 phút. Ước lượng "52–72 phút mỗi lượt" mình đưa ra trước đó dựa vào thời gian ghi log của các lượt v10–v15 là sai, vì các lượt đó có thể đã dừng sớm. Ghi chú "5–15 phút thực" trong `participant/tools/live_view/README.md` cũng không đúng với lượt này (chưa sửa).
   - Số ảnh: 266 PNG trong `output/anh/lan_1203_044532/` đến t ≈ 88 s (khoảng 95 MB): 138 ảnh `IMAGE_CHANGED_C*`, 42 `depth`, 42 `depth_valid`, 36 `rgb`, còn lại theo sự kiện. Ở pha `NAV` (robot đang đi) policy chụp gần như đúng mức tối đa 4 ảnh/s, với cả 5 camera cùng "đổi" (`C01234`). Ngưỡng 2% pixel quá nhạy khi robot di chuyển; đây chỉ là nhận xét từ một lượt, chưa chỉnh ngưỡng.
