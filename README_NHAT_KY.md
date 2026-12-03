@@ -10,6 +10,19 @@ Phân biệt với các tài liệu khác:
 
 ---
 
+## 2026-12-03 04:20 UTC — Bổ sung `.gitignore` cho thư mục dữ liệu dùng chung và file lớn
+
+- **Mục tiêu:** Để repo chạy được từ một worktree riêng (`/home/leanh8102007pc/PhyRC_panna`) mà không kéo dữ liệu lớn hay symlink vào Git, và để lượt chạy VM sắp tới gắn với một commit sạch (không bị đánh dấu dirty).
+- **Phạm vi:** Chỉ `.gitignore` và `README_NHAT_KY.md`. Không sửa policy, `src/`, `config/`, `docs/competition/`.
+- **Thay đổi:**
+  - `.gitignore`: thêm `/cache`, `/.runtime`, `/output`, `/.venv`, `/assets/downloads` (không có dấu `/` cuối để khớp cả symlink; mẫu cũ có `/` cuối chỉ khớp thư mục thật). Thêm `*.tar.gz`, `*.zip`, `*.pt`, `*.pth`, `*.ckpt`, `*.onnx`, `*.backup*`, `*.csvx`, `/participant/.deps`, `.pytest_cache/`, `.mypy_cache/`.
+  - Môi trường (không nằm trong Git): worktree tạo bằng `git worktree add` từ `panna/main`, đã cập nhật nhanh (fast-forward) tới `claude/project-thread-p9ztrx` để có `participant/step3_v16_snapchg/`. `cache`, `output`, `.runtime`, `.venv`, `assets/downloads` là symlink tới thư mục dùng chung `/home/nguyenchianh7777/PhyRC_2027_Challenge`.
+- **Lệnh/thử nghiệm:** `git check-ignore` trên 10 đường dẫn mẫu; `git ls-files` tìm file đang theo dõi trùng mẫu mới; `git status`. Không chạy mô phỏng.
+- **Kết quả:** Cả 10 đường dẫn mẫu đều bị bỏ qua đúng. Không có file đang theo dõi nào trùng mẫu mới. Đã đối chiếu sha256: 5 file runtime ở gốc thư mục chung giống `participant/step3_v16/`; 4 file con của `step3_v16_snapchg` giống byte `step3_v16`, chỉ `new_policy_closed_loop.py` khác.
+- **Kiểm tra:** Đã chạy `py_compile` cho 4 file Python của `step3_v16_snapchg`. Chưa chạy Isaac Sim, chưa chạy `vm_live_watch.sh` trên VM, chưa gọi `rules-auditor` (lượt tới là chẩn đoán).
+- **Git:** Branch `claude/dong-bo-vm-1202` (tách từ `claude/project-thread-p9ztrx` tại `1598e4a`). Commit và push: xem lịch sử Git và trạng thái remote `panna`.
+- **Ghi chú/việc tiếp theo:** pannacotta chốt thời gian chạy rồi chạy một lượt `step3_v16_snapchg` seed 0 (300 s mô phỏng). Log các lượt v10–v15 cho thấy mỗi lượt mất khoảng 52–72 phút thực, nên không dùng con số "5–15 phút" trong `participant/tools/live_view/README.md`. Ghi chú tương tự cần sửa trong README đó khi có số đo của lượt mới.
+
 ## 2026-12-03 11:20 — Chụp ảnh khi ảnh camera thay đổi và sửa watcher chép mọi ảnh mới
 
 - **Mục tiêu:** pannacotta phản hồi: quy trình xem realtime chưa rõ, và tần số chụp không nên cố định mà phải chụp khi ảnh camera thay đổi. Chưa chốt, pannacotta cần đọc trước.

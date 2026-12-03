@@ -17,3 +17,25 @@ __pycache__/
 *.key
 .DS_Store
 .claude/settings.local.json
+
+# --- Thư mục dữ liệu lớn dùng chung trên VM ---
+# Trong worktree chúng là symlink tới thư mục chung; mẫu "/ten/" ở trên chỉ khớp thư mục thật,
+# nên cần thêm mẫu không có dấu "/" cuối để khớp cả symlink.
+/cache
+/.runtime
+/output
+/.venv
+/assets/downloads
+
+# --- File lớn, sinh ra khi chạy hoặc chỉ để sao lưu: không đưa lên Git ---
+*.tar.gz
+*.zip
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.backup*
+*.csvx
+/participant/.deps
+.pytest_cache/
+.mypy_cache/
